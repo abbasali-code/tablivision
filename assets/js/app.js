@@ -110,6 +110,13 @@
     }));
   }
   function renderHome() {
+    const heroFeature = document.querySelector("#hero-course-feature");
+    if (heroFeature) {
+      const course = db.courses.find((item) => item.featured) || db.courses[0];
+      heroFeature.innerHTML = course
+        ? '<a class="hero-course-link" href="' + page("course.html?id=" + encodeURIComponent(course.id)) + '"><span class="hero-course-thumb">▶</span><span class="hero-course-info"><small>پیشنهاد برای شروع</small><b>' + safe(course.title) + '</b><em>' + safe(course.category) + ' · ' + safe(course.duration || "آموزش") + '</em><strong>' + (Number(course.price) ? money(course.price) : "رایگان") + '</strong></span><span class="hero-course-arrow">←</span></a>'
+        : '<div class="hero-course-placeholder">هنوز دوره‌ای اضافه نشده است.</div>';
+    }
     const featured = document.querySelector("#home-featured");
     if (featured) featured.innerHTML = db.courses.filter((item) => item.featured).slice(0, 3).map(courseCard).join("");
     const products = document.querySelector("#home-products");
