@@ -395,3 +395,5 @@ p { color: var(--muted); }
  .admin-main{padding:0 11px 20px}.admin-topbar{min-height:55px;margin-bottom:12px}.admin-stat-grid{grid-template-columns:repeat(2,1fr);gap:8px}.admin-stat-grid>div{padding:12px}.admin-panel-card{padding:13px;margin:12px 0}.admin-form{grid-template-columns:1fr;gap:9px}.admin-form .span-all{grid-column:auto}.admin-panel-heading h2{font-size:1rem}.admin-table th,.admin-table td{padding:9px 7px;font-size:.61rem}
 }
 @media(max-width:420px){.course-card-body,.post-body{padding:15px}.dashboard-summary{grid-template-columns:1fr 1fr}.dashboard-summary>div:last-child{grid-column:1/-1}.player-lesson-list{grid-template-columns:1fr}.admin-stat-grid{grid-template-columns:repeat(2,1fr)}.demo-credentials>div{align-items:flex-start;flex-direction:column}}
+
+.video-stage audio{width:min(560px,90%);height:54px;border-radius:12px}.admin-form input[type="file"]{padding:7px;background:#fff;color:#817B8D;font-size:.67rem}.dashboard-welcome [data-logout]{margin-top:12px}
