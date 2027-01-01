@@ -10,6 +10,7 @@
   const page = (file) => (location.pathname.includes("/pages/") ? file : "pages/" + file);
   const home = () => (location.pathname.includes("/pages/") ? "../index.html" : "index.html");
   const now = () => new Date().toISOString();
+  const clone = (value) => JSON.parse(JSON.stringify(value));
 
   const seed = {
     users: [
@@ -40,15 +41,15 @@
       const stored = localStorage.getItem(DB_KEY);
       if (!stored) {
         localStorage.setItem(DB_KEY, JSON.stringify(seed));
-        return structuredClone(seed);
+        return clone(seed);
       }
       const parsed = JSON.parse(stored);
-      for (const key of Object.keys(seed)) if (!Array.isArray(parsed[key])) parsed[key] = structuredClone(seed[key]);
+      for (const key of Object.keys(seed)) if (!Array.isArray(parsed[key])) parsed[key] = clone(seed[key]);
       return parsed;
     } catch (error) {
       console.warn("Tablivision demo storage reset:", error);
       localStorage.setItem(DB_KEY, JSON.stringify(seed));
-      return structuredClone(seed);
+      return clone(seed);
     }
   }
   let db = loadDB();
@@ -189,7 +190,7 @@
       root.innerHTML = '<div class="empty-state"><span>♙</span><h3>هنوز وارد حساب نشده‌ای</h3><p>بعد از ورود، آموزش‌های تو اینجا نمایش داده می‌شوند.</p><a class="button button-soft" href="' + page("register.html") + '">ساخت حساب کاربری</a></div>';
       return;
     }
-    if (welcome) welcome.innerHTML = '<span class="eyebrow">فضای شخصی تبلیوژن</span><h1>سلام ' + safe(user.name) + '، خوش برگشتی!</h1><p>از همین‌جا می‌توانی یادگیری را ادامه بدهی و سفارش‌هایت را ببینی.</p>';
+    if (welcome) welcome.innerHTML = '<span class="eyebrow">فضای شخصی تبلیوژن</span><h1>سلام ' + safe(user.name) + '، خوش برگشتی!</h1><p>از همین‌جا می‌توانی یادگیری را ادامه بدهی و سفارش‌هایت را ببینی.</p><button class="mini-action" type="button" data-logout>خروج از حساب</button>';
     const owned = db.courses.filter((item) => (user.courseIds || []).includes(item.id));
     const ownedProducts = db.products.filter((item) => (user.productIds || []).includes(item.id));
     root.innerHTML = '<div class="dashboard-summary"><div><span>دوره‌های من</span><strong>' + owned.length.toLocaleString("fa-IR") + '</strong></div><div><span>محصولات من</span><strong>' + ownedProducts.length.toLocaleString("fa-IR") + '</strong></div><div><span>عضویت از</span><strong>' + new Date(user.createdAt || now()).toLocaleDateString("fa-IR") + '</strong></div></div>' +
@@ -330,6 +331,8 @@
     renderAdminContent();
   }
   function handleAdminActions(event) {
+    const logout = event.target.closest("[data-logout]");
+    if (logout) { localStorage.removeItem(SESSION_KEY); location.href = home(); return; }
     const tab = event.target.closest("[data-admin-tab]");
     if (tab) { adminTab = tab.dataset.adminTab; editingId = null; renderAdmin(); return; }
     if (event.target.closest("[data-cancel-edit]")) { editingId = null; renderAdminContent(); return; }
