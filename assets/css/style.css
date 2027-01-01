@@ -1,5 +1,4 @@
-@font-face{font-family:Estedad;src:url("../fonts/Estedad.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
-@font-face{font-family:Lalezar;src:url("../fonts/Lalezar-Regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@import url('https://fonts.googleapis.com/css2?family=Estedad:wght@100..900&family=Lalezar&display=swap');
 :root{--primary:#643DD6;--primary-dark:#4f2db5;--text:#242033;--muted:#777386;--surface:#fff;--page:#f8f7fc;--border:#ebe8f4;font-family:Estedad,Tahoma,sans-serif;color:var(--text);background:var(--page)}
 *{box-sizing:border-box}body{margin:0;min-width:320px;line-height:1.9}a{color:inherit;text-decoration:none}
 .site-header{min-height:76px;padding:12px clamp(18px,5vw,72px);display:flex;align-items:center;justify-content:space-between;gap:24px;background:var(--surface);border-bottom:1px solid var(--border)}
