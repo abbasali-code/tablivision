@@ -295,7 +295,7 @@
       return;
     }
     if (adminTab === "courses") {
-      root.innerHTML = '<div class="admin-panel-card"><div class="admin-panel-heading"><div><span class="eyebrow">مدیریت آموزش‌ها</span><h2>' + (editingId ? "ویرایش دوره" : "افزودن دوره تازه") + '</h2></div><button class="mini-action" type="button" data-cancel-edit>پاک کردن فرم</button></div><form class="admin-form" id="admin-course-form"><input type="hidden" name="id" value="' + safe(editingId || "") + '"><label>عنوان دوره<input name="title" required placeholder="مثلاً آموزش طراحی وب"></label><label>دسته‌بندی<input name="category" required placeholder="برنامه‌نویسی"></label><label>قیمت (تومان)<input name="price" type="number" min="0" value="0" required></label><label>مدت دوره<input name="duration" placeholder="مثلاً ۵ ساعت"></label><label>سطح<select name="level"><option>مقدماتی</option><option>متوسط</option><option>پیشرفته</option><option>همه سطوح</option></select></label><label>نوع محتوا<select name="format"><option>ویدیویی</option><option>پادکست</option></select></label><label>لینک تصویر (اختیاری)<input name="imageUrl" type="url" placeholder="https://..."></label><label>بارگذاری تصویر از دستگاه<input name="imageFile" type="file" accept="image/*"></label><label class="span-all">توضیحات<textarea name="description" rows="3" required placeholder="توضیح کوتاه درباره دوره"></textarea></label><label class="span-all">لینک ویدیو برای درس اول (اختیاری)<input name="videoUrl" type="url" placeholder="https://..."></label><label class="span-all">لینک فایل صوتی پادکست (اختیاری)<input name="audioUrl" type="url" placeholder="https://..."></label><div class="span-all"><button class="button button-primary" type="submit">ذخیره دوره</button></div></form></div><div class="admin-panel-card"><div class="admin-panel-heading"><h2>فهرست دوره‌ها</h2><span class="soft-counter">' + db.courses.length.toLocaleString("fa-IR") + ' مورد</span></div>' + adminTable(db.courses, "courses") + '</div>';
+      root.innerHTML = '<div class="admin-panel-card"><div class="admin-panel-heading"><div><span class="eyebrow">مدیریت آموزش‌ها</span><h2>' + (editingId ? "ویرایش دوره" : "افزودن دوره تازه") + '</h2></div><button class="mini-action" type="button" data-cancel-edit>پاک کردن فرم</button></div><form class="admin-form" id="admin-course-form"><input type="hidden" name="id" value="' + safe(editingId || "") + '"><label>عنوان دوره<input name="title" required placeholder="مثلاً آموزش طراحی وب"></label><label>دسته‌بندی<input name="category" required placeholder="برنامه‌نویسی"></label><label>قیمت (تومان)<input name="price" type="number" min="0" value="0" required></label><label>مدت دوره<input name="duration" placeholder="مثلاً ۵ ساعت"></label><label>سطح<select name="level"><option>مقدماتی</option><option>متوسط</option><option>پیشرفته</option><option>همه سطوح</option></select></label><label>نوع محتوا<select name="format"><option>ویدیویی</option><option>پادکست</option></select></label><label>لینک تصویر (اختیاری)<input name="imageUrl" type="url" placeholder="https://..."></label><label>بارگذاری تصویر از دستگاه<input name="imageFile" type="file" accept="image/*"></label><label class="span-all">توضیحات<textarea name="description" rows="3" required placeholder="توضیح کوتاه درباره دوره"></textarea></label><label class="span-all">سرفصل‌ها (هر درس در یک خط؛ عنوان | زمان | لینک رسانه)<textarea name="lessonsText" rows="5" placeholder="آشنایی با موضوع | ۱۲ دقیقه | https://...&#10;تمرین عملی | ۲۰ دقیقه | https://..."></textarea></label><label class="span-all">لینک ویدیو پیش‌فرض دوره (اختیاری)<input name="videoUrl" type="url" placeholder="https://..."></label><label class="span-all">لینک فایل صوتی پادکست (اختیاری)<input name="audioUrl" type="url" placeholder="https://..."></label><div class="span-all"><button class="button button-primary" type="submit">ذخیره دوره</button></div></form></div><div class="admin-panel-card"><div class="admin-panel-heading"><h2>فهرست دوره‌ها</h2><span class="soft-counter">' + db.courses.length.toLocaleString("fa-IR") + ' مورد</span></div>' + adminTable(db.courses, "courses") + '</div>';
       return;
     }
     if (adminTab === "products") {
@@ -343,7 +343,10 @@
       if (!item) return;
       editingId = item.id; renderAdminContent();
       const form = document.querySelector("#admin-" + (kind === "courses" ? "course" : kind === "products" ? "product" : "post") + "-form");
-      if (form) for (const [key, value] of Object.entries(item)) if (form.elements[key]) form.elements[key].value = value ?? "";
+      if (form) {
+        for (const [key, value] of Object.entries(item)) if (form.elements[key] && typeof value !== "object") form.elements[key].value = value ?? "";
+        if (kind === "courses" && form.elements.lessonsText) form.elements.lessonsText.value = (item.lessons || []).map((lesson) => [lesson.title, lesson.duration || "", lesson.videoUrl || lesson.audioUrl || ""].join(" | ")).join("\n");
+      }
       return;
     }
     const del = event.target.closest("[data-delete]");
@@ -381,7 +384,16 @@
     const values = Object.fromEntries(new FormData(form).entries());
     const id = values.id || (kind.slice(0, -1) + "-" + Date.now());
     let item;
-    if (kind === "courses") item = { id, title: values.title, category: values.category, price: Number(values.price), duration: values.duration || "مدت زمان اعلام نشده", level: values.level, description: values.description, imageUrl: values.imageUrl, videoUrl: values.videoUrl, audioUrl: values.audioUrl, format: values.format || "ویدیویی", instructor: "تیم آموزشی تبلیوژن", lessonsCount: 1, lessons: [{ title: "درس اول", duration: "محتوا به‌زودی" }], featured: false };
+    if (kind === "courses") {
+      const rows = String(values.lessonsText || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+      const lessons = rows.map((line) => {
+        const [title, duration, mediaUrl] = line.split("|").map((part) => part.trim());
+        const media = mediaUrl ? (values.format === "پادکست" ? { audioUrl: mediaUrl } : { videoUrl: mediaUrl }) : {};
+        return { title, duration: duration || "", ...media };
+      }).filter((lesson) => lesson.title);
+      if (!lessons.length) lessons.push({ title: "درس اول", duration: "محتوا به‌زودی" });
+      item = { id, title: values.title, category: values.category, price: Number(values.price), duration: values.duration || "مدت زمان اعلام نشده", level: values.level, description: values.description, imageUrl: values.imageUrl, videoUrl: values.videoUrl, audioUrl: values.audioUrl, format: values.format || "ویدیویی", instructor: "تیم آموزشی تبلیوژن", lessonsCount: lessons.length, lessons, featured: false };
+    }
     if (kind === "products") item = { id, title: values.title, category: values.category, price: Number(values.price), description: values.description, imageUrl: values.imageUrl, featured: false };
     if (kind === "posts") item = { id, title: values.title, category: values.category, date: values.date || new Date().toLocaleDateString("fa-IR"), excerpt: values.excerpt, body: values.body, imageUrl: values.imageUrl };
     const index = db[kind].findIndex((entry) => entry.id === id);
