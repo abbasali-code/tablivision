@@ -1,2 +1,25 @@
-# tablivision
-Tablivision — Educational &amp; E-commerce Platform
+# Tablivision
+
+اسکلت اولیه وب‌سایت فارسی تبلیوژن؛ آماده توسعه به‌صورت استاتیک روی GitHub Pages.
+
+## فناوری‌ها
+- HTML
+- CSS
+- JavaScript
+
+## هویت بصری
+- رنگ اصلی: `#643DD6`
+- فونت عنوان‌ها: لاله‌زار
+- فونت متن‌ها: استعداد
+
+## ساختار صفحات
+- `index.html`: صفحه اصلی
+- `pages/products.html`: دوره‌ها و محصولات
+- `pages/my-courses.html`: آموزش‌های من
+- `pages/contact.html`: راه‌های ارتباطی
+- `assets/css`: استایل‌ها
+- `assets/js`: اسکریپت‌ها
+- `assets/fonts`: فایل فونت‌ها
+- `assets/images`: تصاویر
+
+فایل فونت‌ها باید در پوشه `assets/fonts` قرار بگیرند. ورود، خرید و دسترسی اختصاصی به دوره‌ها در مرحله بک‌اند پیاده‌سازی می‌شوند.
